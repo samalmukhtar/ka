@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>لوحة الخاتم 8×8 | المنازل القمرية وطلاسم الحروف</title>
+<style>
+:root{
+  --bg:#0b0f12; --panel:#071018; --muted:#9aa4ad; --accent:#e74c3c;
+  --cell-size:80px; /* default - can be changed by slider */
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; background:var(--bg); color:#fff;
+  font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  display:flex; flex-direction:column; gap:12px; align-items:center; padding:16px;
+  overflow-x: hidden;
+}
+a{color:#58a6ff; text-decoration:none}
+a:hover{text-decoration:underline}
+
+.header{
+  width:100%; max-width:1200px; display:flex; gap:12px; align-items:center; justify-content:space-between;
+  flex-wrap:wrap;
+}
+.title{font-size:20px; font-weight:800}
+.controls{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+input[type="text"], textarea, input[type="date"], select{
+  background:#071018; border:1px solid #122028; color:#fff; padding:8px; border-radius:8px; direction:rtl;
+}
+textarea{width:520px; min-height:80px; resize:vertical}
+.btn{padding:8px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:700}
+.btn-main{background:var(--accent); color:#fff}
+.btn-ghost{background:transparent; border:1px solid #233; color:var(--muted)}
+.btn-spectrum{background:linear-gradient(90deg,#e74c3c,#f39c12,#f1c40f,#2ecc71,#1abc9c,#3498db,#9b59b6); color:#000}
+
+.wrapper{width:100%; max-width:1200px; display:flex; gap:16px; align-items:flex-start; justify-content:center; flex-wrap:wrap}
+.board-wrap{display:flex; flex-direction:column; gap:10px; align-items:center; overflow:visible; padding:20px}
+.grid{
+  display:grid;
+  grid-template-columns: repeat(8, var(--cell-size));
+  grid-template-rows: repeat(8, var(--cell-size));
+  gap:6px;
+  background:transparent;
+  padding:6px;
+  border-radius:12px;
+  transition: transform 0.1s ease, scale 0.1s ease;
+  transform-origin: top left;
+  position: relative;
+}
+.cell{
+  position:relative;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; padding:4px;
+  border-radius:10px; overflow:hidden; transition:transform .14s ease, box-shadow .14s;
+  font-weight:700; color:#fff; min-width:var(--cell-size); min-height:var(--cell-size);
+  user-select:none;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+.cell.hidden .word{opacity:0.1; transform:scale(0.98);}
+.cell.visible .word{opacity:1; transform:scale(1); color:#fff; text-shadow:0 0 3px #000;}
+.cell .meta-num{
+  position:absolute; top:5px; left:6px; font-size:10px; color:#ffe6cc; opacity:0.95; text-align:left;
+  line-height:1;
+}
+.cell .meta-letter{
+  position:absolute; top:18px; left:6px; font-size:11px; color:#ffecb3; opacity:0.95;
+}
+.cell .meta-tower{
+  position:absolute; top:5px; right:6px; font-size:9px; color:#ffecb3; opacity:0.9;
+  background:rgba(0,0,0,0.3); padding:2px 4px; border-radius:20px;
+}
+.cell .word{
+  font-size:20px; padding:2px 4px; transition:all .12s;
+  display:block; font-weight:800; margin-top:12px; margin-bottom:4px;
+  direction:rtl; z-index:2; background:rgba(0,0,0,0.4); border-radius:8px;
+}
+.cell .gematria{
+  font-size:11px; color:rgba(255,255,200,0.9); margin-bottom:4px; z-index:2;
+  background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:20px; display:inline-block;
+}
+
+/* حاوية الأسرار والطلاسم (الخاتم) */
+.talisman-data {
+  width:100%; margin-top:2px; font-size:9px; line-height:1.3; z-index:2;
+  background:rgba(0,0,0,0.5); border-radius:8px; padding:3px 5px;
+  text-align:right; color:#f9eec1;
+  display: flex; flex-direction: column; gap:2px;
+}
+.talisman-row {
+  display: flex; justify-content: space-between; gap:4px; flex-wrap: wrap;
+}
+.talisman-label { font-weight:bold; color:#ffb347; font-size:8px; margin-left:4px; }
+.talisman-value { font-weight:500; color:#f5e6d3; }
+
+/* color classes */
+.c-red{background:#e74c3c;color:#fff;border:3px solid #c43b31}
+.c-black{background:#0b0b0b;color:#fff;border:2px solid #111}
+.c-white{background:#ffffff;color:#000;border:2px solid #ddd}
+.spec-0{background:#FF1744;color:#fff}
+.spec-1{background:#FF9100;color:#000}
+.spec-2{background:#FFD600;color:#000}
+.spec-3{background:#00C853;color:#fff}
+.spec-4{background:#00B0FF;color:#000}
+.spec-5{background:#651FFF;color:#fff}
+.spec-6{background:#D500F9;color:#fff}
+
+.zodiac-fire{color:#FFD700}
+.zodiac-earth{color:#FFFFFF}
+.zodiac-air{color:#000000}
+.zodiac-water{color:#1E90FF}
+
+.small-note{font-size:11px; color:var(--muted)}
+.sidepanel{width:360px; max-width:38vw; display:flex; flex-direction:column; gap:10px}
+.status{padding:10px; background:#081018; border-radius:8px; color:var(--muted)}
+.slider-row{display:flex; gap:8px; align-items:center}
+.footer{font-size:13px; color:var(--muted); text-align:center; margin-top:6px}
+.row-numbers {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 10;
+}
+.row-numbers div { font-size: 12px; color: #eee; opacity: 0.95; min-width: 20px; text-align: center; }
+
+/* نافذة المنازل القمرية */
+.house-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.house-container {
+  background: #0b0f12;
+  border-radius: 16px;
+  padding: 30px;
+  width: 90%;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 0 30px rgba(231, 76, 60, 0.5);
+  border: 2px solid #e74c3c;
+  position: relative;
+}
+.house-header { text-align: center; margin-bottom: 25px; border-bottom: 2px solid #2c3e50; }
+.house-header h2 { font-size: 28px; margin: 0; color: #e74c3c; }
+.house-number { font-size: 60px; font-weight: bold; color: #e74c3c; margin: 10px 0; }
+.house-content { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.house-info { background: #071018; border-radius: 12px; padding: 20px; }
+.info-item { margin-bottom: 12px; }
+.info-item strong { color: #3498db; display: block; margin-bottom: 6px; }
+.close-modal {
+  position: absolute; top: 20px; right: 20px; background: #e74c3c; color: white;
+  border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; cursor: pointer;
+}
+.panel-card{ background:#081018; border:1px solid #122028; border-radius:12px; padding:12px; }
+.table-container { margin-top: 8px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; display: none; background:#0f1722; border-radius:8px; }
+table.active { display: table; }
+th, td { padding: 8px; border: 1px solid #1b2834; text-align: center; font-size:11px; color:#e7eef5; }
+th { background-color: #11202c; }
+@media(max-width:1000px){ .sidepanel{width:100%} textarea{width:100%} .house-content{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div><div class="title">🔮 لوحة الخاتم 8×8 | الطلاسم القمرية</div>
+  <div class="small-note">كل مربع يحمل سر الحرف + طلسمه الخاص | اضغط مرتين لعرض المنزلة القمرية</div>
+  </div>
+  <div class="controls">
+    <button class="btn btn-main" id="btnLoadFromInput">📥 تحميل النص</button>
+    <button class="btn btn-ghost" id="btnReset">🔄 إعادة ضبط</button>
+    <button class="btn" id="btnRandom">🎲 تلوين عشوائي</button>
+    <button class="btn btn-spectrum" id="btnSpectrum">🌈 ألوان الطيف</button>
+    <button class="btn" id="btnPrev">◀ الرجوع</button>
+    <button class="btn btn-main" id="btnNext">التالي ▶</button>
+    <button class="btn" id="btnSubmit" style="background:#2ecc71">📄 التقديم</button>
+  </div>
+</div>
+
+<div class="wrapper">
+  <div class="board-wrap">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div class="slider-row"><label class="small-note">حجم الخانة:</label>
+        <input type="range" id="sizeRange" min="40" max="220" value="80" />
+        <span id="sizeValue" class="small-note">80px</span>
+      </div>
+      <div style="display:flex; gap:8px;"><label class="small-note">وضع الكشف:</label>
+        <select id="mode"><option value="hover">كشف بالحركة</option><option value="click">كشف بالنقر</option><option value="manual">يدوي (التالي/الرجوع)</option></select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="row-numbers" id="rowNumbers"></div>
+  </div>
+
+  <div class="sidepanel">
+    <label class="small-note">✍️ أكتب كلماتك (تفصل بمسافة أو سطر):</label>
+    <textarea id="textInput" placeholder="مثال: أسرار البدر  طلسم النور  فتح الأبواب ..."></textarea>
+    <div style="display:flex; gap:8px; margin-top:4px;">
+      <button class="btn btn-main" id="btnFillDemo">🌟 نص تجريبي</button>
+      <button class="btn btn-ghost" id="btnLoadFromInputBtn">تطبيق الكلمات</button>
+    </div>
+    <div class="status">
+      <div>🔓 المُكشوف: <span id="revealedCount">0</span> / 64</div>
+      <div>✨ الكلمة الحالية: <span id="currentWord">—</span></div>
+      <div class="small-note">⚡ الأسفل: بيانات الخاتم (الاسم السري، الطلسم، الأحوان) تبقى ثابتة، والكلمة تظهر فوقها عند الكشف</div>
+    </div>
+
+    <div class="panel-card">
+      <div style="font-weight:700; margin-bottom:6px">🌙 مولد المنازل القمرية الـ28</div>
+      <div class="small-note">اختر تاريخاً لمعرفة منزل القمر اليوم</div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+        <input type="date" id="dateInput" value="2024-04-07">
+        <button class="btn" id="btnAnalyze" style="background:#00b894">تحليل المنزلة</button>
+        <button class="btn btn-ghost" id="btnToggleTables">تبديل الجداول</button>
+      </div>
+      <div id="output" class="small-note" style="margin-top:10px"></div>
+      <div class="table-container">
+        <table id="mainTable" class="active"><thead><tr><th>اليوم</th><th>المنزلة</th><th>الحرف</th><th>الزاوية</th><th>الدلالة</th></tr></thead><tbody id="mansionBody"></tbody></table>
+        <table id="abumasharTable"><thead><tr><th>المنزلة</th><th>الدرجة</th><th>الحرف السري</th><th>الخاصية الروحانية</th></tr></thead><tbody id="abumasharBody"></tbody></table>
+      </div>
+      <div class="ref-note"><a href="https://kharta.website/%D8%A7%D9%84%D8%AE%D8%A7%D8%B1%D8%B7%D8%A9-%D8%A7%D9%84%D9%81%D9%84%D9%83%D9%8A%D8%A9/" target="_blank">📖 تفاصيل المنازل القمرية</a></div>
+    </div>
+    <div style="background:#071018; padding:8px; border-radius:8px;"><div style="font-weight:700">🎨 ألوان الطيف (حكمة كل لون)</div><div id="rainbowLegend" class="small-note"></div></div>
+  </div>
+</div>
+<div class="footer">✨ بيانات الخاتم مستوحاة من الجدول السري (الأسماء السريالية، الدراري، الطلسم، الأحوان) لكل حرف من حروف الأبجدية الـ28، تعرض في أسفل المربع. الكلمات المُدخلة تظهر في المنتصف عند الكشف.</div>
+
+<div id="houseModal" class="house-modal" style="display: none;">
+  <div class="house-container"><div class="house-header"><h2 id="modalHouseName">المنزل القمري</h2><div class="house-number" id="modalHouseNumber">1</div></div>
+    <div class="house-content"><div class="house-info"><h3>معلومات المنزل</h3>
+      <div class="info-item"><strong>الحرف الأبجدي</strong><p id="modalHouseLetter">أ</p></div>
+      <div class="info-item"><strong>البرج الفلكي</strong><p id="modalHouseZodiac">الحمل</p></div>
+      <div class="info-item"><strong>قيمة الجمل</strong><p id="modalHouseGematria">1</p></div>
+      <div class="info-item"><strong>اسم المنزلة (القمرية)</strong><p id="modalMansionName">الشرطان</p></div>
+      <div class="info-item"><strong>الزاوية القمرية</strong><p id="modalMansionAngle">0°</p></div>
+      <div class="info-item"><strong>الدلالة</strong><p id="modalMansionMeaning">بداية</p></div>
+    </div>
+    <div class="house-info"><h3>خصائص روحانية</h3>
+      <div class="info-item"><strong>الطاقة</strong><p id="modalHouseEnergy">—</p></div>
+      <div class="info-item"><strong>التأثير</strong><p id="modalHouseInfluence">—</p></div>
+      <div class="info-item"><strong>الفوائد</strong><p id="modalHouseBenefits">—</p></div>
+    </div></div>
+    <button class="close-modal" id="closeHouseModal">&times;</button>
+  </div>
+</div>
+
+<script>
+// ---------- 1. بيانات الخاتم المستنبطة من الجدول المرفق (28 حرفاً) ----------
+const arabicLetters = ["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","هـ","و","ي"];
+
+// الأسس من الصورة (للحروف المذكورة) مع تعميم لبقية الحروف بمنازل قمرية وطلاسم متناغمة
+const rawTable = {
+  "ف": { arabicName:"لشطيطين", surreal:"أحد", arabicName2:"شمس", darari:"♥", talism:"مذهب", akhawan:"روقيان" },
+  "ج": { arabicName:"جميل", surreal:"مهطيطن", arabicName2:"اثنين", darari:"قمر", talism:"مرة", akhawan:"جيراني" },
+  "ث": { arabicName:"شكور", surreal:"ثالثاء", arabicName2:"مريح", darari:"م", talism:"الأحمر", akhawan:"سمسماني" },
+  "ث2":{ arabicName:"ثابت", surreal:"قهطيطن", arabicName2:"اربعاء", darari:"عطارد", talism:"برقان", akhawan:"ميكاني" },
+  "ظ": { arabicName:"ظهير", surreal:"خميس", arabicName2:"مشتري", darari:"—", talism:"—", akhawan:"—" },
+  "خ": { arabicName:"حبيطاط", surreal:"جمعة", arabicName2:"زهرة", darari:"هي", talism:"زوبعة", akhawan:"خنيائي" },
+  "ز": { arabicName:"زكي", surreal:"نخططين", arabicName2:"سبث", darari:"زحل", talism:"وميمون", akhawan:"كسفياني" }
+};
+
+// moon mansions جاهزة للمنازل الـ28 (من الكود الأصلي)
+const MOON_MANSIONS = [
+  {name:"الشرطان", letter:"أ", angle:0, meaning:"بداية المشاريع الجديدة"},{name:"البطين", letter:"ب", angle:12.85, meaning:"التوازن الروحي"},{name:"الثريا", letter:"ج", angle:25.71, meaning:"الاتصال الكوني"},{name:"الدبران", letter:"د", angle:38.57, meaning:"القوة الداخلية"},{name:"الهقعة", letter:"ه", angle:51.43, meaning:"الحماية الإلهية"},{name:"الهنعة", letter:"و", angle:64.28, meaning:"الرحمة السماوية"},{name:"الذراع", letter:"ز", angle:77.14, meaning:"القوة الجسدية"},{name:"النثرة", letter:"ح", angle:90.0, meaning:"البصيرة النافذة"},{name:"الطرفة", letter:"ط", angle:102.85, meaning:"التجديد الروحي"},{name:"الجبهة", letter:"ي", angle:115.71, meaning:"الشجاعة الأدبية"},{name:"الزبرة", letter:"ك", angle:128.57, meaning:"الحكمة العملية"},{name:"الصرفة", letter:"ل", angle:141.43, meaning:"التغيير الإيجابي"},{name:"العواء", letter:"م", angle:154.28, meaning:"القيادة الحكيمة"},{name:"السماك", letter:"ن", angle:167.14, meaning:"العدالة الكونية"},{name:"الغفر", letter:"س", angle:180.0, meaning:"المغفرة الإلهية"},{name:"الزبانا", letter:"ع", angle:192.85, meaning:"التوازن المادي"},{name:"الإكليل", letter:"ف", angle:205.71, meaning:"التاج الروحي"},{name:"القلب", letter:"ص", angle:218.57, meaning:"مركز الطاقة"},{name:"الشولة", letter:"ق", angle:231.43, meaning:"التحول الكبير"},{name:"النعائم", letter:"ر", angle:244.28, meaning:"البركات السماوية"},{name:"البلدة", letter:"ش", angle:257.14, meaning:"الاستقرار الأرضي"},{name:"سعد الذابح", letter:"ت", angle:270.0, meaning:"التضحية الإيجابية"},{name:"سعد بلع", letter:"ث", angle:282.85, meaning:"القبول الإلهي"},{name:"سعد السعود", letter:"خ", angle:295.71, meaning:"السعادة الدائمة"},{name:"سعد الأخبية", letter:"ذ", angle:308.57, meaning:"الأسرار الكونية"},{name:"المقدم", letter:"ض", angle:321.43, meaning:"البدايات الجديدة"},{name:"المؤخر", letter:"ظ", angle:334.28, meaning:"إنهاء المراحل"},{name:"الرشاء", letter:"غ", angle:347.14, meaning:"الرشد الإلهي"}
+];
+
+// بناء بيانات الطلاسم الكاملة للحروف الـ28
+function buildFullTalismanData() {
+  let data = [];
+  for(let i=0; i<arabicLetters.length; i++) {
+    const letter = arabicLetters[i];
+    if(rawTable[letter]) {
+      data.push({...rawTable[letter]});
+    } 
+    else if(letter === "ث" && i===2) data.push({...rawTable["ث"]}); // الأول ث
+    else if(letter === "ث" && i===3) data.push({...rawTable["ث2"]}); // الثاني ث (ثابت)
+    else {
+      // توليد بيانات متناغمة من المنازل القمرية والأيام
+      const moon = MOON_MANSIONS[i % MOON_MANSIONS.length];
+      const dayNames = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+      const darariList = ["⭐","🌙","☀️","🪐","✨","💫","🌟","♾️"];
+      const talismList = ["نوراني","سرياني","جلالي","ملكوتي","روحاني","قبس","شهاب","برق"];
+      const akhawanList = ["روح القدس","جبريل","ميكائيل","عزرائيل","إسرافيل","رقيب","عتيد","كرام"];
+      data.push({
+        arabicName: moon.name,
+        surreal: dayNames[i%7],
+        arabicName2: `كوكب ${dayNames[i%7]}`,
+        darari: darariList[i%darariList.length],
+        talism: talismList[i%talismList.length],
+        akhawan: akhawanList[i%akhawanList.length]
+      });
+    }
+  }
+  // تعديل يدوي للثالث والرابع حسب الصورة بشكل دقيق
+  if(data[2]) { data[2].arabicName = "شكور"; data[2].surreal = "ثالثاء"; data[2].arabicName2 = "مريح"; data[2].darari = "م"; data[2].talism = "الأحمر"; data[2].akhawan = "سمسماني"; }
+  if(data[3]) { data[3].arabicName = "ثابت"; data[3].surreal = "قهطيطن"; data[3].arabicName2 = "اربعاء"; data[3].darari = "عطارد"; data[3].talism = "برقان"; data[3].akhawan = "ميكاني"; }
+  if(data[19]) { data[19] = {...rawTable["ف"]}; }   // ف
+  if(data[4]) { data[4] = {...rawTable["ج"]}; }     // ج
+  if(data[6]) { data[6] = {...rawTable["خ"]}; }     // خ
+  if(data[10]) { data[10] = {...rawTable["ز"]}; }    // ز
+  if(data[16]) { data[16] = {...rawTable["ظ"]}; }    // ظ
+  return data;
+}
+const TALISMAN_DATA = buildFullTalismanData();
+
+// حساب أبجد
+const abjadMap = {"ا":1,"أ":1,"إ":1,"آ":1,"ب":2,"ج":3,"د":4,"ه":5,"ة":5,"و":6,"ز":7,"ح":8,"ط":9,"ي":10,"ى":10,"ك":20,"ل":30,"م":40,"ن":50,"س":60,"ع":70,"ف":80,"ص":90,"ق":100,"ر":200,"ش":300,"ت":400,"ث":500,"خ":600,"ذ":700,"ض":800,"ظ":900,"غ":1000};
+function computeAbjad(word){ let s=word||""; let total=0; for(let ch of s) if(abjadMap[ch]) total+=abjadMap[ch]; return total; }
+
+// ألوان الطيف
+const rainbow = [{cls:'spec-0',color:'#FF1744',name:'أحمر',meaning:'قوة وحماس'},{cls:'spec-1',color:'#FF9100',name:'برتقالي',meaning:'إبداع'},{cls:'spec-2',color:'#FFD600',name:'أصفر',meaning:'نور'},{cls:'spec-3',color:'#00C853',name:'أخضر',meaning:'نمو وسلام'},{cls:'spec-4',color:'#00B0FF',name:'أزرق',meaning:'حكمة'},{cls:'spec-5',color:'#651FFF',name:'نيلي',meaning:'روحانية'},{cls:'spec-6',color:'#D500F9',name:'بنفسجي',meaning:'صفاء'}];
+const zodiacSigns = [{name:"الحمل",element:"ناري"},{name:"الثور",element:"ترابي"},{name:"الجوزاء",element:"هوائي"},{name:"السرطان",element:"مائي"},{name:"الأسد",element:"ناري"},{name:"العذراء",element:"ترابي"},{name:"الميزان",element:"هوائي"},{name:"العقرب",element:"مائي"},{name:"القوس",element:"ناري"},{name:"الجدي",element:"ترابي"},{name:"الدلو",element:"هوائي"},{name:"الحوت",element:"مائي"}];
+const elementColors = {"ناري":"zodiac-fire","ترابي":"zodiac-earth","هوائي":"zodiac-air","مائي":"zodiac-water"};
+
+// ---------- متغيرات اللوحة ----------
+let BOARD=8, TOTAL=64;
+let words = Array(TOTAL).fill('');
+let revealed = Array(TOTAL).fill(false);
+let currentIndex = 0;
+let cells = [];
+let assignedClass = Array(TOTAL).fill(null);
+const gridEl = document.getElementById('grid');
+const modeSelect = document.getElementById('mode');
+let lastRevealTime=0;
+
+// بناء واجهة كل خلية
+function buildGrid(){
+  gridEl.innerHTML=''; cells=[];
+  for(let idx=0; idx<TOTAL; idx++){
+    const cell = document.createElement('div');
+    cell.className='cell hidden';
+    cell.dataset.index=idx;
+    cell.dataset.house= idx % 28;
+    // رقم المربع
+    const numDiv = document.createElement('div'); numDiv.className='meta-num'; numDiv.innerText=String(idx+1); cell.appendChild(numDiv);
+    // الحرف الأبجدي
+    const letterDiv = document.createElement('div'); letterDiv.className='meta-letter'; letterDiv.innerText=arabicLetters[idx % 28]; cell.appendChild(letterDiv);
+    // البرج
+    const towerDiv = document.createElement('div'); towerDiv.className='meta-tower';
+    const sign = zodiacSigns[idx % 12];
+    towerDiv.innerHTML = `<span class="${elementColors[sign.element]}">${sign.name} (${(idx%12)+1})</span>`;
+    cell.appendChild(towerDiv);
+    // كلمة المستخدم
+    const wordDiv = document.createElement('div'); wordDiv.className='word'; wordDiv.innerText=words[idx]||''; cell.appendChild(wordDiv);
+    // الجمل
+    const gemDiv = document.createElement('div'); gemDiv.className='gematria'; gemDiv.innerText=words[idx]?computeAbjad(words[idx]):''; cell.appendChild(gemDiv);
+    // بيانات الخاتم الثابتة
+    const talismanDiv = document.createElement('div'); talismanDiv.className='talisman-data';
+    talismanDiv.innerHTML = renderTalismanData(idx);
+    cell.appendChild(talismanDiv);
+    // الأحداث
+    cell.addEventListener('mouseenter', onCellHover);
+    cell.addEventListener('click', onCellClick);
+    cell.addEventListener('dblclick', onCellDoubleClick);
+    gridEl.appendChild(cell);
+    cells.push(cell);
+  }
+  applyChessColors();
+  updateStatus();
+  buildRowNumbers();
+}
+
+function renderTalismanData(idx){
+  const letterIdx = idx % 28;
+  const t = TALISMAN_DATA[letterIdx];
+  if(!t) return `<div class="talisman-row"><span>🔮 أسرار</span></div>`;
+  return `
+    <div class="talisman-row"><span class="talisman-label">📜 اسم عربي:</span><span class="talisman-value">${t.arabicName}</span></div>
+    <div class="talisman-row"><span class="talisman-label">🌙 اسم سريالي:</span><span class="talisman-value">${t.surreal}</span></div>
+    <div class="talisman-row"><span class="talisman-label">✨ كوكب/يوم:</span><span class="talisman-value">${t.arabicName2}</span></div>
+    <div class="talisman-row"><span class="talisman-label">⭐ الدراري:</span><span class="talisman-value">${t.darari}</span></div>
+    <div class="talisman-row"><span class="talisman-label">⚡ الطلسم:</span><span class="talisman-value">${t.talism}</span></div>
+    <div class="talisman-row"><span class="talisman-label">🤝 الأحوان:</span><span class="talisman-value">${t.akhawan}</span></div>
+  `;
+}
+
+function updateCellTalisman(idx){ const div=cells[idx].querySelector('.talisman-data'); if(div) div.innerHTML=renderTalismanData(idx); }
+function updateAllTalisman(){ for(let i=0;i<TOTAL;i++) updateCellTalisman(i); }
+
+function applyChessColors(){
+  for(let i=0;i<TOTAL;i++){
+    const r=Math.floor(i/BOARD), c=BOARD-1-(i%BOARD);
+    const even=((r+c)%2===0);
+    const base=even?'c-black':'c-white';
+    assignedClass[i]=base;
+    cells[i].className=`cell hidden ${base}`;
+  }
+}
+function randomColoring(){ for(let i=0;i<TOTAL;i++){ const cls=['c-red','c-black','c-white'][Math.floor(Math.random()*3)]; assignedClass[i]=cls; cells[i].className=`cell hidden ${cls}`; } }
+function rainbowColoring(){ for(let i=0;i<TOTAL;i++){ const obj=rainbow[i%rainbow.length]; assignedClass[i]=obj.cls; cells[i].className=`cell hidden ${obj.cls}`; } }
+
+function revealIndex(i){
+  if(i<0||i>=TOTAL) return;
+  if(!revealed[i]){
+    revealed[i]=true;
+    cells[i].classList.remove('hidden'); cells[i].classList.add('visible');
+    cells[i].querySelector('.word').innerText=words[i]||'';
+    cells[i].querySelector('.gematria').innerText=words[i]?computeAbjad(words[i]):'';
+    updateStatus();
+  }
+}
+function hideIndex(i){ if(revealed[i]){ revealed[i]=false; cells[i].classList.remove('visible'); cells[i].classList.add('hidden'); updateStatus();} }
+function revealNext(){ if(currentIndex<TOTAL){ revealIndex(currentIndex); currentIndex++; } }
+function revealPrev(){ if(currentIndex>0){ currentIndex--; hideIndex(currentIndex); } }
+function onCellHover(e){ if(modeSelect.value!=='hover') return; if(Date.now()-lastRevealTime<70) return; lastRevealTime=Date.now(); revealNext(); }
+function onCellClick(e){ if(modeSelect.value!=='click') return; const idx=Number(e.currentTarget.dataset.index); revealIndex(idx); if(idx>=currentIndex) currentIndex=idx+1; }
+function updateStatus(){ document.getElementById('revealedCount').innerText=revealed.filter(Boolean).length; document.getElementById('currentWord').innerText=words[currentIndex<TOTAL?currentIndex:TOTAL-1]||'—'; }
+
+function loadWordsFromInput(){
+  const raw=document.getElementById('textInput').value;
+  const parts=raw.split(/\s+/).filter(w=>w.trim());
+  for(let i=0;i<TOTAL;i++) words[i]=parts[i]||'';
+  for(let i=0;i<TOTAL;i++){ cells[i].querySelector('.word').innerText=words[i]||''; cells[i].querySelector('.gematria').innerText=words[i]?computeAbjad(words[i]):''; updateCellTalisman(i); }
+  revealed.fill(false); currentIndex=0;
+  for(let i=0;i<TOTAL;i++) cells[i].classList.remove('visible'); for(let i=0;i<TOTAL;i++) cells[i].classList.add('hidden');
+  applyChessColors();
+  updateStatus();
+}
+function resetBoard(){ words.fill(''); revealed.fill(false); currentIndex=0; for(let i=0;i<TOTAL;i++){ cells[i].querySelector('.word').innerText=''; cells[i].querySelector('.gematria').innerText=''; cells[i].classList.remove('visible'); cells[i].classList.add('hidden'); } applyChessColors(); updateStatus(); }
+
+// نافذة المنازل القمرية (ضغط مزدوج)
+function onCellDoubleClick(e){
+  const idx=Number(e.currentTarget.dataset.index);
+  const houseIdx=idx%28;
+  const letter=arabicLetters[houseIdx];
+  const mansion=MOON_MANSIONS[houseIdx];
+  const zodiac=zodiacSigns[houseIdx%12];
+  const gematria=abjadMap[letter]||(houseIdx+1);
+  document.getElementById('modalHouseName').innerText=`${houseIdx+1}. ${TALISMAN_DATA[houseIdx]?.arabicName || mansion.name}`;
+  document.getElementById('modalHouseNumber').innerText=houseIdx+1;
+  document.getElementById('modalHouseLetter').innerText=letter;
+  document.getElementById('modalHouseZodiac').innerHTML=`${zodiac.name} (${(houseIdx%12)+1}) - ${zodiac.element}`;
+  document.getElementById('modalHouseGematria').innerText=gematria;
+  document.getElementById('modalMansionName').innerText=mansion.name;
+  document.getElementById('modalMansionAngle').innerText=mansion.angle.toFixed(2)+"°";
+  document.getElementById('modalMansionMeaning').innerText=mansion.meaning;
+  document.getElementById('modalHouseEnergy').innerText="طاقة منزل "+mansion.name;
+  document.getElementById('modalHouseInfluence').innerText=mansion.meaning;
+  document.getElementById('modalHouseBenefits').innerText="بركة القمر";
+  document.getElementById('houseModal').style.display='flex';
+}
+
+// أحداث وتحجيم وسحب
+function buildRowNumbers(){ const cont=document.getElementById('rowNumbers'); cont.innerHTML=''; for(let i=1;i<=8;i++){const d=document.createElement('div'); d.textContent=i; cont.appendChild(d);} }
+const sizeRange=document.getElementById('sizeRange'), sizeValue=document.getElementById('sizeValue');
+sizeRange.addEventListener('input',(e)=>{ document.documentElement.style.setProperty('--cell-size', e.target.value+'px'); sizeValue.innerText=e.target.value+'px'; });
+let dragging=false, startX,startY, tx=0,ty=0;
+gridEl.addEventListener('mousedown',(e)=>{if(e.button===0){dragging=true;startX=e.clientX;startY=e.clientY;const t=gridEl.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px/); if(t){tx=parseFloat(t[1]);ty=parseFloat(t[2]);}else{tx=0;ty=0;}}});
+document.addEventListener('mousemove',(e)=>{if(dragging){const dx=e.clientX-startX, dy=e.clientY-startY; gridEl.style.transform=`translate(${tx+dx}px, ${ty+dy}px)`;}});
+document.addEventListener('mouseup',()=>{dragging=false;});
+gridEl.addEventListener('wheel',(e)=>{e.preventDefault(); let step=e.deltaY<0?5:-5; let cur=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell-size')); let nxt=Math.min(220,Math.max(40,cur+step)); document.documentElement.style.setProperty('--cell-size', nxt+'px'); sizeRange.value=nxt; sizeValue.innerText=nxt+'px';},{passive:false});
+
+// المولد القمري والجداول (من الكود الأصلي)
+function generateMessage(){
+  const start=new Date("2024-04-07"), sel=new Date(document.getElementById('dateInput').value);
+  const days=Math.floor((sel-start)/86400000);
+  const day=((days%28)+28)%28;
+  const moon=MOON_MANSIONS[day];
+  document.getElementById('output').innerHTML=`<div style="background:#0e1a24;padding:8px;border-radius:8px"><div>🌙 المنزلة: ${moon.name}</div><div>🔤 الحرف الكوني: ${moon.letter}</div><div>📐 الزاوية: ${moon.angle.toFixed(2)}°</div><div>✨ الدلالة: ${moon.meaning}</div></div>`;
+  let tab=''; for(let i=0;i<28;i++) tab+=`<tr><td>${i+1}</td><td>${MOON_MANSIONS[i].name}</td><td>${MOON_MANSIONS[i].letter}</td><td>${(i*12.857).toFixed(2)}°</td><td>${MOON_MANSIONS[i].meaning}</td></tr>`;
+  document.getElementById('mansionBody').innerHTML=tab;
+  let abu=''; for(let i=0;i<28;i++) abu+=`<tr><td>${MOON_MANSIONS[i].name}</td><td>${(i*12.857).toFixed(2)}°</td><td>${String.fromCharCode(0x0600+i+1)}</td><td>${MOON_MANSIONS[i].meaning}</td></tr>`;
+  document.getElementById('abumasharBody').innerHTML=abu;
+}
+function toggleTables(){ document.getElementById('mainTable').classList.toggle('active'); document.getElementById('abumasharTable').classList.toggle('active'); }
+document.getElementById('btnAnalyze').addEventListener('click',generateMessage);
+document.getElementById('btnToggleTables').addEventListener('click',toggleTables);
+document.getElementById('closeHouseModal').addEventListener('click',()=>document.getElementById('houseModal').style.display='none');
+window.addEventListener('click',(e)=>{if(e.target===document.getElementById('houseModal')) document.getElementById('houseModal').style.display='none';});
+
+// ربط الأزرار
+document.getElementById('btnLoadFromInput').addEventListener('click',loadWordsFromInput);
+document.getElementById('btnLoadFromInputBtn').addEventListener('click',loadWordsFromInput);
+document.getElementById('btnFillDemo').addEventListener('click',()=>{document.getElementById('textInput').value='سِرّ القمر  طلسم النور  فاتحة الأسرار  عرش البهاء  روح القدس  مفتاح الجلال  نور العلا  شمس الحكمة  قمر الهدى  أسرار الملكوت'; loadWordsFromInput();});
+document.getElementById('btnReset').addEventListener('click',resetBoard);
+document.getElementById('btnRandom').addEventListener('click',randomColoring);
+document.getElementById('btnSpectrum').addEventListener('click',rainbowColoring);
+document.getElementById('btnNext').addEventListener('click',revealNext);
+document.getElementById('btnPrev').addEventListener('click',revealPrev);
+document.getElementById('btnSubmit').addEventListener('click',()=>{if(revealed.filter(Boolean).length!==TOTAL) alert('يجب كشف جميع الخانات أولاً (64)'); else{ const win=window.open(); win.document.write(`<html dir=rtl><body><h2>الكلمات وجُمّلها</h2><ul>${words.map((w,i)=>`<li>${i+1}. ${w||'--'} : ${computeAbjad(w||'')}</li>`).join('')}</ul></body></html>`);}});
+function renderRainbowLegend(){ document.getElementById('rainbowLegend').innerHTML=rainbow.map(r=>`<div style="display:flex;gap:5px;align-items:center"><div style="width:16px;height:12px;background:${r.color}"></div><span>${r.name}: ${r.meaning}</span></div>`).join(''); }
+buildGrid(); renderRainbowLegend(); generateMessage();
+</script>
+</body>
+</html>
